@@ -59,6 +59,55 @@ app.get('/livros/:id', async (req, res) => {
         return res.status(500).json({ mensagem: 'Erro ao buscar livro' })
     }
 })
+
+app.put('/livros/:id', async (req, res) => {
+    const id = Number(req.params.id)
+
+    const livro = {
+        titulo: req.body.titulo,
+        autor: req.body.autor,
+        anoPublicacao: req.body.anoPublicacao
+    }
+
+    try {
+        const livroEncontrado = await Livro.findByPk(id)
+
+        if (!livroEncontrado) {
+            return res.status(404).json({ mensagem: 'Livro não encontrado' })
+        }
+
+        await livroEncontrado.update(livro)
+
+        return res.status(201).json(livroEncontrado)
+    } catch (erro) {
+        return res.status(500).json({ mensagem: 'Erro ao atualizar livro' })
+    }
+})
+
+app.delete('/livros/:id', async (req, res) => {
+    const id = Number(req.params.id)
+
+    try {
+        const livroEncontrado = await Livro.findByPk(id)
+
+        if (!livroEncontrado) {
+            return res.status(404).json({ mensagem: 'Livro não encontrado' })
+        }
+
+        await livroEncontrado.destroy({
+            where: {
+                id: id
+            }
+        })
+
+        return res.status(204).end()
+
+    } catch (erro) {
+        return res.status(500).json({ mensagem: 'Erro ao deletar livro' })
+    }
+})
+
+
 async function iniciar() {
     try {
         await sequelize.sync()
